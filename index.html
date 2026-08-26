@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PersonaCraft Studio - Generador Educativo de Buyer Personas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f5ff',
+                            100: '#e0ebff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .page-break { page-break-after: always; }
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="h-full font-sans text-slate-800 antialiased flex flex-col">
+
+    <!-- HEADER BAR -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-users-viewfinder text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-100 to-blue-200 bg-clip-text text-transparent">PersonaCraft Studio</h1>
+                    <p class="text-xs text-slate-400">Generador Educativo de Buyer Personas & Simulador de Clase</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="hidden md:flex items-center space-x-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+                <button onclick="switchTab('single')" id="tab-btn-single" class="tab-btn active px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 text-white bg-blue-600 shadow">
+                    <i class="fa-solid fa-user mr-1.5"></i> Persona Individual
+                </button>
+                <button onclick="switchTab('multi')" id="tab-btn-multi" class="tab-btn px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-users-rectangle mr-1.5"></i> Modo Aula / Equipos
+                </button>
+                <button onclick="switchTab('prompt')" id="tab-btn-prompt" class="tab-btn px-4 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-code mr-1.5"></i> Generador de Prompt
+                </button>
+            </nav>
+
+            <div class="flex items-center space-x-2">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                    <i class="fa-solid fa-bolt text-yellow-400 mr-1.5"></i> Gemini 3 AI
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col space-y-6">
+
+        <!-- TAB 1: SINGLE PERSONA GENERATOR -->
+        <div id="tab-single" class="tab-content flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- LEFT PANEL: FORM & PRESETS -->
+            <div class="lg:col-span-5 space-y-6 no-print">
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+                    
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-sliders text-blue-600"></i>
+                            <h2 class="text-base font-bold text-slate-800">Variables de Entrada</h2>
+                        </div>
+                        <button onclick="resetForm()" class="text-xs text-slate-500 hover:text-blue-600 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-rotate-right"></i> Limpiar
+                        </button>
+                    </div>
+
+                    <!-- Presets Carousel -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                            ⚡ Plantillas Rápidas (Ejemplos de Clase)
+                        </label>
+                        <div class="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+                            <button onclick="applyPreset('glamping')" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 border border-slate-200 rounded-lg whitespace-nowrap transition">
+                                🌿 Glamping Ecológico
+                            </button>
+                            <button onclick="applyPreset('fintech')" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 border border-slate-200 rounded-lg whitespace-nowrap transition">
+                                💳 Fintech Gen Z
+                            </button>
+                            <button onclick="applyPreset('saas')" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 border border-slate-200 rounded-lg whitespace-nowrap transition">
+                                💼 SaaS B2B RRHH
+                            </button>
+                            <button onclick="applyPreset('edtech')" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 border border-slate-200 rounded-lg whitespace-nowrap transition">
+                                🎓 Máster Online EdTech
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Fields -->
+                    <form id="personaForm" onsubmit="handleGenerateSingle(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Industria / Sector</label>
+                            <input type="text" id="inputIndustria" placeholder="Ej. Educación, Turismo, Moda, B2B SaaS o 'Aleatorio'" 
+                                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Producto o Servicio</label>
+                            <input type="text" id="inputProducto" placeholder="Ej. Glamps sustentables, App de meditación o 'Aleatorio'" 
+                                class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Rango Edad y Género</label>
+                                <input type="text" id="inputEdadGenero" placeholder="Ej. 25-35 años, Femenino" 
+                                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nivel Socioeconómico</label>
+                                <input type="text" id="inputNSE" placeholder="Ej. Medio-Alto / $2.000 USD" 
+                                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Ubicación / País</label>
+                                <input type="text" id="inputUbicacion" placeholder="Ej. Bogotá, Madrid, LATAM urbana" 
+                                    class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nivel Desafío Clase</label>
+                                <select id="inputNivelReto" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                                    <option value="Intermedio">Intermedio (Recomendado)</option>
+                                    <option value="Principiante">Principiante (Caso directo)</option>
+                                    <option value="Avanzado">Avanzado (Sustitutos / Barreras)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- AI Features Toggles -->
+                        <div class="p-3 bg-indigo-50/60 rounded-xl border border-indigo-100 space-y-2">
+                            <span class="block text-xs font-bold text-indigo-900 uppercase tracking-wider">
+                                <i class="fa-solid fa-wand-magic-sparkles text-indigo-600 mr-1"></i> Funciones Multimedia IA
+                            </span>
+                            <div class="flex items-center justify-between text-xs text-slate-700">
+                                <label for="genAvatar" class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="genAvatar" checked class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4">
+                                    <span>Generar Foto de Perfil IA (`flash-lite-image`)</span>
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-700">
+                                <label for="genAudio" class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="genAudio" checked class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4">
+                                    <span>Generar Voz / Cita Audio IA (`flash-tts`)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="pt-2 grid grid-cols-2 gap-3">
+                            <button type="submit" id="btnSubmitCustom" class="w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                                <i class="fa-solid fa-sparkles"></i> Generar con Datos
+                            </button>
+                            <button type="button" onclick="handleGenerateRandom()" id="btnSubmitRandom" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                                <i class="fa-solid fa-dice"></i> 100% Aleatorio
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Info Box -->
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-4 text-xs text-blue-900 flex gap-3">
+                    <i class="fa-solid fa-graduation-cap text-lg text-blue-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="font-bold block mb-1">Tip Pedagógico para Profesores</span>
+                        Si dejas campos en blanco o escribes "Aleatorio", la IA creará casos con dilemas de decisión reales para que los estudiantes debatan sobre segmentación y posicionamiento.
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: PERSONA CARD DISPLAY -->
+            <div class="lg:col-span-7 flex flex-col">
+                
+                <!-- Loading State -->
+                <div id="loadingState" class="hidden flex-1 bg-white rounded-2xl border border-slate-200 p-12 flex flex-col items-center justify-center text-center space-y-4 shadow-sm min-h-[500px]">
+                    <div class="relative w-16 h-16">
+                        <div class="absolute inset-0 rounded-full border-4 border-blue-100"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-blue-600">
+                            <i class="fa-solid fa-brain text-xl"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800" id="loadingTitle">Diseñando Buyer Persona...</h3>
+                        <p class="text-xs text-slate-500 max-w-sm mt-1" id="loadingSubtitle">
+                            Gemini está analizando datos socioeconómicos, mapa de empatía y motivadores de compra.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="flex-1 bg-white rounded-2xl border border-dashed border-slate-300 p-12 flex flex-col items-center justify-center text-center space-y-4 shadow-sm min-h-[500px]">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 text-2xl">
+                        <i class="fa-solid fa-address-card"></i>
+                    </div>
+                    <div class="max-w-md">
+                        <h3 class="text-base font-bold text-slate-800">Ningún Buyer Persona Generado</h3>
+                        <p class="text-xs text-slate-500 mt-1">
+                            Completa las variables del formulario a la izquierda o haz clic en "100% Aleatorio" para crear una ficha completa de ejercicio pedagógico.
+                        </p>
+                    </div>
+                    <button onclick="applyPreset('glamping')" class="px-4 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Cargar Caso de Ejemplo
+                    </button>
+                </div>
+
+                <!-- Generated Persona Card Output -->
+                <div id="personaOutput" class="hidden flex-1 space-y-6">
+                    
+                    <!-- Action Header Bar -->
+                    <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-semibold flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Caso Activo
+                            </span>
+                            <span id="outputSectorBadge" class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-medium"></span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="window.print()" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> Imprimir / PDF
+                            </button>
+                            <button onclick="copyPersonaMarkdown()" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-copy"></i> Copiar
+                            </button>
+                            <button onclick="exportPersonaJSON()" class="px-3 py-1.5 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-download"></i> JSON
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Persona Printable Card Container -->
+                    <div id="printableCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden divide-y divide-slate-100">
+                        
+                        <!-- Top Banner Profile -->
+                        <div class="p-6 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white relative">
+                            <div class="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+                                <!-- Avatar Container -->
+                                <div class="relative group">
+                                    <div id="avatarContainer" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-slate-800 border-2 border-white/20 overflow-hidden shadow-xl shrink-0 flex items-center justify-center relative">
+                                        <i class="fa-solid fa-user text-4xl text-slate-600" id="fallbackAvatarIcon"></i>
+                                        <img id="personaAvatarImg" src="" alt="Avatar" class="w-full h-full object-cover hidden">
+                                        <div id="avatarLoading" class="absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center text-xs text-slate-300 hidden">
+                                            <i class="fa-solid fa-circle-notch animate-spin mb-1 text-blue-400"></i>
+                                            <span class="text-[10px]">Dibujando IA...</span>
+                                        </div>
+                                    </div>
+                                    <button onclick="regenerateAvatarOnly()" title="Regenerar foto con IA" class="no-print absolute -bottom-2 -right-2 bg-blue-600 hover:bg-blue-500 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-lg border border-white text-xs transition">
+                                        <i class="fa-solid fa-arrows-rotate"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Header Metadata -->
+                                <div class="flex-1 text-center sm:text-left space-y-2">
+                                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                        <h2 id="pName" class="text-2xl font-black text-white tracking-tight"></h2>
+                                        <span id="pArchetype" class="px-3 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-semibold"></span>
+                                    </div>
+
+                                    <p id="pOccupationLoc" class="text-xs text-slate-300 font-medium flex items-center justify-center sm:justify-start gap-2">
+                                        <!-- Populated dynamically -->
+                                    </p>
+
+                                    <!-- Quote Callout -->
+                                    <div class="mt-3 p-3 bg-white/10 backdrop-blur-md rounded-xl border border-white/10 relative">
+                                        <p id="pQuote" class="text-xs italic text-blue-100 font-serif leading-relaxed">
+                                            ""
+                                        </p>
+                                        
+                                        <!-- Audio Player Section -->
+                                        <div id="audioPlayerBox" class="mt-2 pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                                            <button id="btnPlayVoice" onclick="playPersonaVoice()" class="px-2.5 py-1 bg-white/20 hover:bg-white/30 text-white rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition">
+                                                <i class="fa-solid fa-volume-high text-yellow-300"></i>
+                                                <span id="audioBtnText">Escuchar Voz (IA)</span>
+                                            </button>
+                                            <span id="audioStatus" class="text-[10px] text-slate-300"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 1: Demographics Grid -->
+                        <div class="p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-50/50">
+                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Familia / Civil</span>
+                                <span id="pFamily" class="text-xs font-semibold text-slate-800 block"></span>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Educación</span>
+                                <span id="pEducation" class="text-xs font-semibold text-slate-800 block"></span>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Nivel Ingresos</span>
+                                <span id="pIncome" class="text-xs font-semibold text-slate-800 block"></span>
+                            </div>
+                            <div class="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Ubicación Habitación</span>
+                                <span id="pLocation" class="text-xs font-semibold text-slate-800 block"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Psicografía & Conductual -->
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Metas & Objetivos -->
+                            <div class="space-y-3">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bullseye"></i> Metas y Objetivos Clave
+                                </h3>
+                                <ul id="pGoals" class="space-y-2 text-xs text-slate-600">
+                                    <!-- List items populated dynamically -->
+                                </ul>
+                            </div>
+
+                            <!-- Pain Points / Dolores -->
+                            <div class="space-y-3">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Dolores y Frustraciones (Pain Points)
+                                </h3>
+                                <ul id="pPains" class="space-y-2 text-xs text-slate-600">
+                                    <!-- List items populated dynamically -->
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Valores, Hábitos & Canales -->
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/30">
+                            <!-- Valores e Intereses -->
+                            <div class="space-y-2">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-purple-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-heart"></i> Valores e Intereses
+                                </h3>
+                                <p id="pValues" class="text-xs text-slate-600 leading-relaxed"></p>
+                            </div>
+
+                            <!-- Canales Digitales Preferidos -->
+                            <div class="space-y-2">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-share-nodes"></i> Canales y Hábitos Digitales
+                                </h3>
+                                <div id="pChannels" class="flex flex-wrap gap-1.5">
+                                    <!-- Badges populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Relación con el Producto & Objeciones -->
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="p-4 bg-blue-50/50 rounded-xl border border-blue-100 space-y-2">
+                                <h4 class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-magnet text-blue-600"></i> Motivador de Compra
+                                </h4>
+                                <p id="pTrigger" class="text-xs text-blue-950 leading-relaxed"></p>
+                            </div>
+
+                            <div class="p-4 bg-amber-50/50 rounded-xl border border-amber-100 space-y-2">
+                                <h4 class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-shield-halved text-amber-600"></i> Objeción Principal
+                                </h4>
+                                <p id="pObjection" class="text-xs text-amber-950 leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <!-- Section 5: RETO PARA LA CLASE -->
+                        <div class="p-6 bg-indigo-900 text-white space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 text-[10px] font-bold uppercase tracking-wider">
+                                    🎓 Ejercicio de Análisis Pedagógico
+                                </span>
+                                <i class="fa-solid fa-lightbulb text-yellow-300"></i>
+                            </div>
+                            <h3 id="pClassQuestion" class="text-sm font-bold leading-snug text-indigo-50"></h3>
+                        </div>
+
+                        <!-- Section 6: SIMULADOR DE RESPUESTA DE ESTUDIANTES (Interactivo) -->
+                        <div class="p-6 bg-slate-50 no-print space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-pen-to-square text-blue-600"></i> Taller Interactivo: Responde este Caso
+                                </h4>
+                                <span class="text-[10px] text-slate-500">Evaluador con IA</span>
+                            </div>
+
+                            <textarea id="studentAnswerInput" rows="3" placeholder="Escribe aquí tu estrategia de marketing para este Buyer Persona (ej. Propuesta de valor, canales de pauta, tipo de mensaje)..." 
+                                class="w-full p-3 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"></textarea>
+
+                            <div class="flex justify-end">
+                                <button onclick="evaluateStudentAnswer()" id="btnEvaluateAnswer" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-check-double"></i> Evaluar Mi Estrategia
+                                </button>
+                            </div>
+
+                            <!-- Feedback Container -->
+                            <div id="studentFeedbackBox" class="hidden p-4 rounded-xl border text-xs space-y-2"></div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 2: MULTI-PERSONA (MODO AULA PARA EQUIPOS) -->
+        <div id="tab-multi" class="tab-content hidden flex-1 space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4 no-print">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-users-rectangle text-indigo-600"></i> Generación por Lote para Equipos de Trabajo
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Genera de 2 a 6 Buyer Personas simultáneos para repartir entre grupos de la clase.</p>
+                    </div>
+
+                    <!-- Classroom Timer Component -->
+                    <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                        <i class="fa-solid fa-stopwatch text-slate-500 text-sm ml-2"></i>
+                        <span id="timerDisplay" class="text-xs font-mono font-bold text-slate-800">15:00</span>
+                        <button onclick="toggleTimer()" id="btnTimerToggle" class="px-2 py-1 bg-white hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded shadow-2xs transition">
+                            Iniciar
+                        </button>
+                        <button onclick="resetTimer()" class="px-2 py-1 text-slate-500 hover:text-slate-800 text-[11px] transition">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Producto o Negocio Central</label>
+                        <input type="text" id="multiInputBusiness" placeholder="Ej. App de domicilios sostenibles o 'Negocios Aleatorios'" 
+                            class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Cantidad de Grupos / Fichas</label>
+                        <select id="multiCount" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                            <option value="2">2 Grupos / Personas</option>
+                            <option value="3" selected>3 Grupos / Personas</option>
+                            <option value="4">4 Grupos / Personas</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="handleGenerateMulti()" id="btnGenerateMulti" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cubes"></i> Generar Fichas para Equipos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi Output Grid -->
+            <div id="multiLoading" class="hidden p-12 text-center bg-white rounded-2xl border border-slate-200 space-y-3">
+                <i class="fa-solid fa-spinner animate-spin text-2xl text-indigo-600"></i>
+                <p class="text-xs text-slate-600 font-medium">Generando lote de Buyer Personas para cada equipo...</p>
+            </div>
+
+            <div id="multiGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically populated cards for teams -->
+            </div>
+        </div>
+
+        <!-- TAB 3: PROMPT GENERATOR FOR TEACHERS -->
+        <div id="tab-prompt" class="tab-content hidden flex-1 space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-code text-blue-600"></i> Generador y Copiador de Prompt Base
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Copia la plantilla exacta para usarla directamente en ChatGPT, Claude o Gemini.</p>
+                    </div>
+                    <button onclick="copyMasterPrompt()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow transition flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i> Copiar Prompt al Portapapeles
+                    </button>
+                </div>
+
+                <div class="relative">
+                    <pre id="rawPromptText" class="p-4 bg-slate-900 text-slate-200 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed border border-slate-800 custom-scrollbar max-h-[500px]">
+Actúa como un consultor senior de marketing digital y profesor universitario. Tu objetivo es generar fichas detalladas de Buyer Persona para ejercicios prácticos de clase.
+
+Puedes operar en dos modalidades:
+1. Modo Variables: Usa los datos específicos que yo te proporcione.
+2. Modo Random: Si te indico "Aleatorio" o dejo campos vacíos, inventa una combinación creativa, realista y pedagógicamente interesante.
+
+---
+
+### Datos de Entrada (Completa o escribe "Aleatorio"):
+* Industria / Sector: [Ej. Educación, Fitness, B2B SaaS, Moda, o "Aleatorio"]
+* Producto o Servicio: [Ej. App de meditación, Curso de finanzas, o "Aleatorio"]
+* Rango de Edad y Género: [Ej. 25-35 años, Femenino, o "Aleatorio"]
+* Nivel Socioeconómico / Ingresos: [Ej. Medio-Alto, o "Aleatorio"]
+* Ubicación: [Ej. Latinoamérica urbana, España, o "Aleatorio"]
+
+---
+
+### Formato de Salida Obligatorio:
+
+1. Perfil Demográfico y Arquetipo
+* Nombre ficticio:
+* Edad, Ocupación y Ubicación:
+* Estado civil y Familia:
+* Nivel educativo e Ingresos estimados:
+* Lema / Cita representativa: (Una frase en primera persona que resuma su mentalidad)
+
+2. Perfil Psicográfico y Conductual
+* Metas y Objetivos personales/profesionales: (Mínimo 3)
+* Dolores y Frustraciones (Pain Points): (Mínimo 3 problemas que enfrenta a diario)
+* Valores e Intereses:
+* Hábitos de consumo y Canales digitales preferidos: (Redes que más usa, formatos que consume)
+
+3. Relación con el Producto / Reto para el Estudiante
+* Motivador de compra: (Por qué se interesaría en la oferta)
+* Objeciones principales: (Qué dudas o frenos le impiden comprar de inmediato)
+* Pregunta de análisis para la clase: (Plantea 1 pregunta estratégica para que los estudiantes discutan cómo captar o retener a este buyer persona)</pre>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="px-4 py-3 bg-slate-900 text-white rounded-xl shadow-2xl border border-slate-800 text-xs flex items-center gap-3">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+            <span id="toastMessage">Acción completada con éxito.</span>
+        </div>
+    </div>
+
+    <script>
+        let currentPersonaData = null;
+        let currentAudioBlobUrl = null;
+        let currentAudioElement = null;
+        let timerInterval = null;
+        let timerSeconds = 15 * 60;
+
+        // Structured JSON Schema for Gemini 3 Flash
+        const personaJsonSchema = {
+            type: "OBJECT",
+            properties: {
+                sector: { type: "STRING" },
+                nombreFicticio: { type: "STRING" },
+                arquetipoNombre: { type: "STRING" },
+                edad: { type: "NUMBER" },
+                ocupacion: { type: "STRING" },
+                ubicacionHabitacion: { type: "STRING" },
+                estadoCivilFamilia: { type: "STRING" },
+                nivelEducativo: { type: "STRING" },
+                ingresosEstimados: { type: "STRING" },
+                lemaCita: { type: "STRING" },
+                metasObjetivos: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                },
+                doloresFrustraciones: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                },
+                valoresIntereses: { type: "STRING" },
+                canalesDigitales: {
+                    type: "ARRAY",
+                    items: { type: "STRING" }
+                },
+                motivadorCompra: { type: "STRING" },
+                objecionesPrincipales: { type: "STRING" },
+                preguntaAnálisisClase: { type: "STRING" },
+                promptVisualFoto: { type: "STRING" }
+            },
+            required: [
+                "sector", "nombreFicticio", "arquetipoNombre", "edad", "ocupacion", 
+                "ubicacionHabitacion", "estadoCivilFamilia", "nivelEducativo", "ingresosEstimados", 
+                "lemaCita", "metasObjetivos", "doloresFrustraciones", "valoresIntereses", 
+                "canalesDigitales", "motivadorCompra", "objecionesPrincipales", "preguntaAnálisisClase",
+                "promptVisualFoto"
+            ]
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-600', 'text-white', 'shadow');
+                btn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.add('active', 'bg-blue-600', 'text-white', 'shadow');
+            activeBtn.classList.remove('text-slate-400');
+        }
+
+        function showToast(msg, iconClass = 'fa-solid fa-circle-check text-emerald-400') {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').className = iconClass;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function resetForm() {
+            document.getElementById('personaForm').reset();
+            showToast('Formulario limpiado', 'fa-solid fa-rotate-right text-blue-400');
+        }
+
+        function applyPreset(presetKey) {
+            const presets = {
+                glamping: {
+                    ind: "Turismo Sostenible & Ecología",
+                    prod: "Glamping de lujo sustentable con experiencia astronómica",
+                    eg: "28-42 años, Mixto",
+                    nse: "Medio-Alto ($3.500 USD/mes)",
+                    loc: "Bogotá / Medellín / Santiago"
+                },
+                fintech: {
+                    ind: "Finanzas Digitales & EdTech",
+                    prod: "App micro-inversiones y educación financiera automatizada",
+                    eg: "19-26 años, Gen Z",
+                    nse: "Medio ($800 - $1.500 USD/mes)",
+                    loc: "Ciudad de México / Buenos Aires"
+                },
+                saas: {
+                    ind: "Software B2B & Recursos Humanos",
+                    prod: "Plataforma IA de clima laboral y retención de talento",
+                    eg: "35-50 años, Directivo/Gerente",
+                    nse: "Alto ($5.000+ USD/mes)",
+                    loc: "Madrid / Barcelona / São Paulo"
+                },
+                edtech: {
+                    ind: "Educación Superior Online",
+                    prod: "Máster Ejecutivo en Inteligencia Artificial Aplicada",
+                    eg: "30-45 años, Profesional activo",
+                    nse: "Medio-Alto",
+                    loc: "Latinoamérica / España"
+                }
+            };
+
+            const p = presets[presetKey];
+            if (p) {
+                document.getElementById('inputIndustria').value = p.ind;
+                document.getElementById('inputProducto').value = p.prod;
+                document.getElementById('inputEdadGenero').value = p.eg;
+                document.getElementById('inputNSE').value = p.nse;
+                document.getElementById('inputUbicacion').value = p.loc;
+                showToast(`Plantilla "${p.ind}" cargada`, 'fa-solid fa-bolt text-yellow-400');
+            }
+        }
+
+        async function fetchGeminiPersona(inputData) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemInstruction = `Actúa como un consultor senior de marketing digital y profesor universitario especialista en comportamiento del consumidor. 
+Genera un perfil detallado, hiperrealista y pedagógicamente estimulante de Buyer Persona según las variables proporcionadas o inventa uno creativo si las variables son aleatorias.
+Devuelve estricto formato JSON coincidiendo con el esquema especificado.`;
+
+            const userPrompt = `Genera un Buyer Persona para un ejercicio de clase universitaria.
+Datos de entrada:
+- Industria / Sector: ${inputData.industria || "Aleatorio"}
+- Producto o Servicio: ${inputData.producto || "Aleatorio"}
+- Rango de Edad y Género: ${inputData.edadGenero || "Aleatorio"}
+- Nivel Socioeconómico: ${inputData.nse || "Aleatorio"}
+- Ubicación: ${inputData.ubicacion || "Aleatorio"}
+- Nivel de Reto para Clase: ${inputData.nivelReto || "Intermedio"}
+
+Asegúrate de incluir una cita memorable, dolores reales (pain points), y una pregunta de reflexión pedagógica brillante.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: personaJsonSchema
+                }
+            };
+
+            // Implement exponential backoff retry
+            let retries = 3;
+            let delay = 1000;
+            while (retries > 0) {
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                    const data = await res.json();
+                    const textResult = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    return JSON.parse(textResult);
+                } catch (err) {
+                    retries--;
+                    if (retries === 0) throw err;
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function fetchAvatarImage(visualPrompt) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
+
+            const fullPrompt = `Professional studio headshot portrait photo of a person for a business profile: ${visualPrompt}. Realistic lighting, clean background, high resolution 8k photography style.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: fullPrompt }] }],
+                generationConfig: {
+                    responseModalities: ['TEXT', 'IMAGE']
+                }
+            };
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                const base64Data = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                if (base64Data) {
+                    return `data:image/png;base64,${base64Data}`;
+                }
+            } catch (e) {
+                console.error("Avatar generation error", e);
+            }
+            return null;
+        }
+
+        async function fetchPersonaVoice(quoteText, personaName) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            // Select random prebuilt voice
+            const voices = ["Kore", "Puck", "Fenrir", "Aoede", "Charon"];
+            const selectedVoice = voices[Math.floor(Math.random() * voices.length)];
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `Expresa en voz alta la siguiente frase con naturalidad y emoción: "${quoteText}"` }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: selectedVoice }
+                        }
+                    }
+                }
+            };
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                const part = data?.candidates?.[0]?.content?.parts?.[0];
+                const base64Audio = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType || "audio/L16";
+
+                if (base64Audio) {
+                    // Extract rate if available
+                    let sampleRate = 24000;
+                    const match = mimeType.match(/rate=(\d+)/);
+                    if (match) sampleRate = parseInt(match[1], 10);
+
+                    const pcm16 = base64ToInt16Array(base64Audio);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    return URL.createObjectURL(wavBlob);
+                }
+            } catch (e) {
+                console.error("TTS generation error", e);
+            }
+            return null;
+        }
+
+        // Helper functions for PCM to WAV conversion
+        function base64ToInt16Array(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return new Int16Array(bytes.buffer);
+        }
+
+        function pcmToWav(pcm16, sampleRate = 24000) {
+            const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+            const view = new DataView(buffer);
+            
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + pcm16.length * 2, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, 1, true); // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, pcm16.length * 2, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16[i], true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        async function handleGenerateSingle(e) {
+            if (e) e.preventDefault();
+
+            const inputData = {
+                industria: document.getElementById('inputIndustria').value.trim(),
+                producto: document.getElementById('inputProducto').value.trim(),
+                edadGenero: document.getElementById('inputEdadGenero').value.trim(),
+                nse: document.getElementById('inputNSE').value.trim(),
+                ubicacion: document.getElementById('inputUbicacion').value.trim(),
+                nivelReto: document.getElementById('inputNivelReto').value
+            };
+
+            const wantAvatar = document.getElementById('genAvatar').checked;
+            const wantAudio = document.getElementById('genAudio').checked;
+
+            // UI State updates
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('personaOutput').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('loadingTitle').textContent = "Diseñando Buyer Persona...";
+
+            try {
+                const persona = await fetchGeminiPersona(inputData);
+                currentPersonaData = persona;
+
+                // Render text elements
+                renderPersonaCard(persona);
+
+                // Handle Avatar Generation
+                if (wantAvatar) {
+                    document.getElementById('avatarLoading').classList.remove('hidden');
+                    const imgUrl = await fetchAvatarImage(persona.promptVisualFoto || persona.arquetipoNombre + " " + persona.ocupacion);
+                    if (imgUrl) {
+                        const avatarImg = document.getElementById('personaAvatarImg');
+                        avatarImg.src = imgUrl;
+                        avatarImg.classList.remove('hidden');
+                        document.getElementById('fallbackAvatarIcon').classList.add('hidden');
+                    }
+                    document.getElementById('avatarLoading').classList.add('hidden');
+                } else {
+                    document.getElementById('personaAvatarImg').classList.add('hidden');
+                    document.getElementById('fallbackAvatarIcon').classList.remove('hidden');
+                }
+
+                // Handle Voice Audio Generation
+                if (wantAudio && persona.lemaCita) {
+                    document.getElementById('audioStatus').textContent = "Generando voz IA...";
+                    const audioUrl = await fetchPersonaVoice(persona.lemaCita, persona.nombreFicticio);
+                    if (audioUrl) {
+                        currentAudioBlobUrl = audioUrl;
+                        document.getElementById('audioStatus').textContent = "Voz lista";
+                    } else {
+                        document.getElementById('audioStatus').textContent = "";
+                    }
+                } else {
+                    document.getElementById('audioStatus').textContent = "";
+                }
+
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('personaOutput').classList.remove('hidden');
+                showToast("Buyer Persona generado exitosamente");
+
+            } catch (error) {
+                console.error("Error generating persona:", error);
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
+                showToast("Error al conectar con la IA. Por favor reintenta.", "fa-solid fa-circle-xmark text-rose-500");
+            }
+        }
+
+        function handleGenerateRandom() {
+            document.getElementById('inputIndustria').value = "Aleatorio";
+            document.getElementById('inputProducto').value = "Aleatorio";
+            document.getElementById('inputEdadGenero').value = "Aleatorio";
+            document.getElementById('inputNSE').value = "Aleatorio";
+            document.getElementById('inputUbicacion').value = "Aleatorio";
+            handleGenerateSingle(null);
+        }
+
+        function renderPersonaCard(data) {
+            document.getElementById('outputSectorBadge').textContent = data.sector || "Sector General";
+            document.getElementById('pName').textContent = data.nombreFicticio;
+            document.getElementById('pArchetype').textContent = data.arquetipoNombre;
+            document.getElementById('pOccupationLoc').innerHTML = `
+                <i class="fa-solid fa-briefcase text-indigo-400"></i> ${data.ocupacion} &nbsp;•&nbsp; 
+                <i class="fa-solid fa-cake-candles text-indigo-400"></i> ${data.edad} años
+            `;
+            document.getElementById('pQuote').textContent = `"${data.lemaCita}"`;
+
+            document.getElementById('pFamily').textContent = data.estadoCivilFamilia;
+            document.getElementById('pEducation').textContent = data.nivelEducativo;
+            document.getElementById('pIncome').textContent = data.ingresosEstimados;
+            document.getElementById('pLocation').textContent = data.ubicacionHabitacion;
+
+            // Metas list
+            const goalsList = document.getElementById('pGoals');
+            goalsList.innerHTML = (data.metasObjetivos || []).map(g => `
+                <li class="flex items-start gap-2">
+                    <i class="fa-solid fa-check text-emerald-500 mt-0.5"></i>
+                    <span>${g}</span>
+                </li>
+            `).join('');
+
+            // Pains list
+            const painsList = document.getElementById('pPains');
+            painsList.innerHTML = (data.doloresFrustraciones || []).map(p => `
+                <li class="flex items-start gap-2">
+                    <i class="fa-solid fa-xmark text-rose-500 mt-0.5"></i>
+                    <span>${p}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('pValues').textContent = data.valoresIntereses;
+
+            // Channels badges
+            const channelsContainer = document.getElementById('pChannels');
+            channelsContainer.innerHTML = (data.canalesDigitales || []).map(c => `
+                <span class="px-2.5 py-1 bg-blue-100/70 text-blue-800 rounded-lg text-[11px] font-semibold border border-blue-200">
+                    <i class="fa-solid fa-hashtag text-blue-500 mr-1"></i>${c}
+                </span>
+            `).join('');
+
+            document.getElementById('pTrigger').textContent = data.motivadorCompra;
+            document.getElementById('pObjection').textContent = data.objecionesPrincipales;
+            document.getElementById('pClassQuestion').textContent = data.preguntaAnálisisClase;
+
+            // Clear previous student feedback
+            document.getElementById('studentAnswerInput').value = "";
+            const fbBox = document.getElementById('studentFeedbackBox');
+            fbBox.classList.add('hidden');
+            fbBox.innerHTML = "";
+        }
+
+        function playPersonaVoice() {
+            if (!currentAudioBlobUrl) {
+                showToast("Generando audio de voz...", "fa-solid fa-spinner animate-spin text-blue-400");
+                fetchPersonaVoice(currentPersonaData?.lemaCita || "Hola, soy un buyer persona", currentPersonaData?.nombreFicticio).then(url => {
+                    if (url) {
+                        currentAudioBlobUrl = url;
+                        playPersonaVoice();
+                    } else {
+                        showToast("No se pudo generar el audio de voz", "fa-solid fa-triangle-exclamation text-amber-400");
+                    }
+                });
+                return;
+            }
+
+            if (currentAudioElement) {
+                currentAudioElement.pause();
+            }
+
+            currentAudioElement = new Audio(currentAudioBlobUrl);
+            const btnText = document.getElementById('audioBtnText');
+            btnText.textContent = "Reproduciendo...";
+
+            currentAudioElement.play();
+            currentAudioElement.onended = () => {
+                btnText.textContent = "Escuchar Voz (IA)";
+            };
+        }
+
+        async function regenerateAvatarOnly() {
+            if (!currentPersonaData) return;
+            document.getElementById('avatarLoading').classList.remove('hidden');
+            const imgUrl = await fetchAvatarImage(currentPersonaData.promptVisualFoto || currentPersonaData.arquetipoNombre);
+            if (imgUrl) {
+                const avatarImg = document.getElementById('personaAvatarImg');
+                avatarImg.src = imgUrl;
+                avatarImg.classList.remove('hidden');
+                document.getElementById('fallbackAvatarIcon').classList.add('hidden');
+                showToast("Nueva foto de perfil generada");
+            }
+            document.getElementById('avatarLoading').classList.add('hidden');
+        }
+
+        async function evaluateStudentAnswer() {
+            const answer = document.getElementById('studentAnswerInput').value.trim();
+            if (!answer) {
+                showToast("Escribe tu propuesta antes de evaluar", "fa-solid fa-circle-exclamation text-amber-400");
+                return;
+            }
+
+            const btn = document.getElementById('btnEvaluateAnswer');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Evaluando...`;
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const prompt = `Actúa como un profesor universitario evaluando la propuesta de marketing de un estudiante para el siguiente Buyer Persona:
+Nombre: ${currentPersonaData.nombreFicticio} (${currentPersonaData.arquetipoNombre})
+Pregunta de Análisis: ${currentPersonaData.preguntaAnálisisClase}
+Motivador: ${currentPersonaData.motivadorCompra}
+Objeción: ${currentPersonaData.objecionesPrincipales}
+
+Respuesta brindada por el estudiante:
+"${answer}"
+
+Por favor proporciona una evaluación constructiva corta en 3 viñetas:
+1. Puntos fuertes de la propuesta.
+2. Aspectos a mejorar u objeciones no cubiertas.
+3. Calificación estimada (1 a 10) y consejo final.`;
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                const data = await res.json();
+                const evalText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                const fbBox = document.getElementById('studentFeedbackBox');
+                fbBox.className = "p-4 rounded-xl border border-indigo-200 bg-indigo-50/80 text-indigo-950 space-y-2 text-xs leading-relaxed";
+                fbBox.innerHTML = `
+                    <div class="font-bold text-indigo-900 flex items-center gap-1.5 border-b border-indigo-200 pb-2">
+                        <i class="fa-solid fa-award text-yellow-500 text-sm"></i> Retroalimentación Docente con IA
+                    </div>
+                    <div class="whitespace-pre-line">${evalText}</div>
+                `;
+                fbBox.classList.remove('hidden');
+            } catch (e) {
+                showToast("Error al evaluar respuesta", "fa-solid fa-xmark text-rose-400");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-check-double"></i> Evaluar Mi Estrategia`;
+            }
+        }
+
+        async function handleGenerateMulti() {
+            const biz = document.getElementById('multiInputBusiness').value.trim() || "Modelos de Negocio Aleatorios";
+            const count = parseInt(document.getElementById('multiCount').value, 10);
+
+            const grid = document.getElementById('multiGrid');
+            const loading = document.getElementById('multiLoading');
+
+            grid.innerHTML = "";
+            loading.classList.remove('hidden');
+
+            const promises = [];
+            for (let i = 1; i <= count; i++) {
+                const payload = {
+                    industria: biz,
+                    producto: biz,
+                    edadGenero: "Aleatorio",
+                    nse: "Aleatorio",
+                    ubicacion: "Aleatorio",
+                    nivelReto: "Intermedio"
+                };
+                promises.push(fetchGeminiPersona(payload));
+            }
+
+            try {
+                const results = await Promise.all(promises);
+                loading.classList.add('hidden');
+
+                results.forEach((p, idx) => {
+                    const cardHtml = `
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+                            <div>
+                                <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+                                    <span class="px-2 py-0.5 bg-blue-600 text-white font-bold rounded text-[10px] uppercase">
+                                        Grupo ${idx + 1}
+                                    </span>
+                                    <span class="text-xs text-slate-300 font-medium">${p.sector}</span>
+                                </div>
+                                <div class="p-5 space-y-3">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-slate-800">${p.nombreFicticio}</h3>
+                                        <p class="text-xs text-indigo-600 font-medium">${p.arquetipoNombre} • ${p.edad} años</p>
+                                    </div>
+                                    <p class="text-xs italic text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                                        "${p.lemaCita}"
+                                    </p>
+                                    <div class="space-y-1 text-xs">
+                                        <span class="font-bold text-slate-700 block text-[11px] uppercase">Dolor Principal:</span>
+                                        <p class="text-slate-600">${p.doloresFrustraciones?.[0] || 'No especificado'}</p>
+                                    </div>
+                                    <div class="p-3 bg-indigo-50 text-indigo-900 rounded-xl text-xs space-y-1 border border-indigo-100">
+                                        <span class="font-bold block text-[11px] uppercase text-indigo-800">
+                                            ❓ Desafío para el Equipo:
+                                        </span>
+                                        <p>${p.preguntaAnálisisClase}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center no-print">
+                                <button onclick="selectMultiPersona(${JSON.stringify(p).replace(/"/g, '&quot;')})" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                                    <i class="fa-solid fa-expand"></i> Ver Ficha Completa
+                                </button>
+                                <button onclick="window.print()" class="text-xs text-slate-500 hover:text-slate-800">
+                                    <i class="fa-solid fa-print"></i> Imprimir
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.insertAdjacentHTML('beforeend', cardHtml);
+                });
+
+                showToast(`Generadas ${count} fichas para equipos`);
+            } catch (err) {
+                loading.classList.add('hidden');
+                showToast("Error al generar lote de fichas", "fa-solid fa-xmark text-rose-500");
+            }
+        }
+
+        function selectMultiPersona(personaObj) {
+            currentPersonaData = personaObj;
+            renderPersonaCard(personaObj);
+            switchTab('single');
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('personaOutput').classList.remove('hidden');
+            showToast("Ficha cargada en panel principal");
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btnTimerToggle');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = "Continuar";
+                btn.className = "px-2 py-1 bg-white hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded shadow-2xs transition";
+            } else {
+                btn.textContent = "Pausar";
+                btn.className = "px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-semibold rounded shadow-2xs transition";
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        btn.textContent = "Finalizado";
+                        showToast("⏰ ¡Tiempo de trabajo finalizado!", "fa-solid fa-bell text-yellow-400");
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 15 * 60;
+            updateTimerDisplay();
+            document.getElementById('btnTimerToggle').textContent = "Iniciar";
+            document.getElementById('btnTimerToggle').className = "px-2 py-1 bg-white hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded shadow-2xs transition";
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timerSeconds / 60);
+            const s = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function copyPersonaMarkdown() {
+            if (!currentPersonaData) return;
+            const p = currentPersonaData;
+            const md = `# BUYER PERSONA: ${p.nombreFicticio} (${p.arquetipoNombre})
+
+* **Sector:** ${p.sector}
+* **Edad / Ocupación:** ${p.edad} años | ${p.ocupacion}
+* **Ubicación:** ${p.ubicacionHabitacion}
+* **Familia:** ${p.estadoCivilFamilia}
+* **Educación / Ingresos:** ${p.nivelEducativo} | ${p.ingresosEstimados}
+* **Lema / Cita:** "${p.lemaCita}"
+
+## METAS Y OBJETIVOS
+${(p.metasObjetivos || []).map(g => `- ${g}`).join('\n')}
+
+## DOLORES Y PAIN POINTS
+${(p.doloresFrustraciones || []).map(d => `- ${d}`).join('\n')}
+
+## RELACIÓN CON EL PRODUCTO
+* **Motivador:** ${p.motivadorCompra}
+* **Objeción:** ${p.objecionesPrincipales}
+
+## RETO PARA EL ESTUDIANTE
+> ${p.preguntaAnálisisClase}
+`;
+            document.execCommand && copyToClipboard(md);
+            showToast("Ficha copiada en formato Markdown");
+        }
+
+        function exportPersonaJSON() {
+            if (!currentPersonaData) return;
+            const blob = new Blob([JSON.stringify(currentPersonaData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `BuyerPersona_${currentPersonaData.nombreFicticio.replace(/\s+/g, '_')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("JSON descargado");
+        }
+
+        function copyMasterPrompt() {
+            const text = document.getElementById('rawPromptText').innerText;
+            copyToClipboard(text);
+            showToast("Prompt copiado al portapapeles");
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
